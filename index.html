@@ -173,6 +173,17 @@ body.role-viewer .fld:focus-within{border-color:var(--bd);box-shadow:none}
 @media(max-width:767px){
   .card .mob-hide-btn{display:none!important}
 }
+.feed-col-sw{display:none}
+@media(min-width:768px){
+  .feed-col-sw{display:inline-flex;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:9px;padding:2px;gap:2px;align-self:center;flex-shrink:0}
+  .feed-col-btn{width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:var(--mut);display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+  .feed-col-btn:hover{color:var(--tx)}
+  .feed-col-btn.on{background:var(--g2);color:#fff}
+  :root[data-theme=dark] .feed-col-btn.on{color:#0f172a}
+  @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .feed-col-btn.on{color:#0f172a}}
+  #feed.col-1{grid-template-columns:1fr;gap:12px;padding:12px 14px}
+  #feed.col-1 .card img{aspect-ratio:16 / 10}
+}
 @media(min-width:768px){
   #feed{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
   .card{border-radius:8px;border:1px solid var(--bd)}
@@ -547,6 +558,14 @@ body.layout-sheet #empty,body.layout-sheet .pill,body.layout-sheet #zoom{display
           </div>
           <div id="crop-strip" class="crop-strip hidden" aria-label="登録作物一覧"></div>
         </div>
+      </div>
+      <div class="feed-col-sw" role="group" aria-label="写真表示の列数切替">
+        <button type="button" class="feed-col-btn on" id="btn-col-2" data-cols="2" title="2列表示" aria-label="2列表示">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        </button>
+        <button type="button" class="feed-col-btn" id="btn-col-1" data-cols="1" title="1列表示" aria-label="1列表示">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="4.5" rx="1"/><rect x="2" y="9" width="12" height="4.5" rx="1"/></svg>
+        </button>
       </div>
       <div class="addrow edit-only">
         <label class="btn circle-add" aria-label="写真を追加する">＋<input id="i-photos" type="file" accept="image/*" multiple class="hidden"></label>
@@ -1884,7 +1903,17 @@ function selectP(id,center){
   if(center)focusP(id,window.USE_SHEET?.22:.5);
 }
 function closeP(){closeCropPicker();sel=null;cropFilter=null;panel.classList.remove('open');$('empty').classList.remove('hidden');$('active').classList.add('hidden');$('hint').classList.remove('hidden');render()}
-
+const FEED_COLS_KEY='farmland_pc_feed_cols_v1';
+function setFeedCols(cols){
+  const c=(cols===1||cols==='1')?1:2;
+  $('feed').classList.toggle('col-1',c===1);
+  $('btn-col-2').classList.toggle('on',c===2);
+  $('btn-col-1').classList.toggle('on',c===1);
+  try{localStorage.setItem(FEED_COLS_KEY,String(c))}catch(_){}
+}
+$('btn-col-2').onclick=()=>setFeedCols(2);
+$('btn-col-1').onclick=()=>setFeedCols(1);
+setFeedCols(localStorage.getItem(FEED_COLS_KEY)||2);
 function feed(){
   if(!sel)return;
   const allPh=photosOf(sel),f=$('feed'),curP=getP(sel),r=rec(sel),ed=isEditor();
